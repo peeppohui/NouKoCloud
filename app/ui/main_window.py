@@ -52,6 +52,7 @@ from .motion import install as install_motion
 from .motion import motion
 from .settings_dialog import SettingsDialog
 from .social_page import SocialPage
+from .music_page import MusicPage
 from .start_page import StartPage
 from .tray import Tray
 from .widgets import Breakpoint, IconLabel, SegmentedTabs, StarsBackground, TitleBar, button, glass, label
@@ -210,6 +211,7 @@ class MainWindow(FramelessWindow, QMainWindow):
         self.title_bar.open_link.connect(self._open_url)
         self.title_bar.my_drive.connect(self._open_my_drive)
         self.title_bar.social.connect(self.show_social)
+        self.title_bar.music.connect(self.show_music)
         self.title_bar.accounts.connect(self._open_accounts)
         self.title_bar.settings.connect(self._open_settings)
         self.title_bar.toggle_theme.connect(self._toggle_theme)
@@ -224,6 +226,7 @@ class MainWindow(FramelessWindow, QMainWindow):
         self.start_page.open_link.connect(self._open_url)
         self.start_page.my_drive.connect(self._open_my_drive)
         self.start_page.social.connect(self.show_social)
+        self.start_page.music.connect(self.show_music)
         self.start_page.accounts.connect(self._open_accounts)
         self.start_page.forget_link.connect(self._forget_link)
         self.start_page.set_recent(self.ctx.config.recent_links)
@@ -324,6 +327,12 @@ class MainWindow(FramelessWindow, QMainWindow):
         self.social_page.notice.connect(self._notify_hidden)
         self.pages.addWidget(self.social_page)
 
+        # --- Музыка: бесплатные треки для роликов ---
+        self.music_page = MusicPage(lambda: self.ctx.config.download_dir_path, self.pages)
+        self.music_page.notice.connect(self._on_notice)
+        self.music_page.notice.connect(self._notify_hidden)
+        self.pages.addWidget(self.music_page)
+
         self._build_actions()
         self._build_statusbar(layout, root)
         self.setCentralWidget(root)
@@ -392,7 +401,7 @@ class MainWindow(FramelessWindow, QMainWindow):
     def show_workspace(self) -> None:
         self.pages.setCurrentWidget(self._workspace)
         self.title_bar.set_field_visible(True)
-        if self.title_bar.active() == "social":
+        if self.title_bar.active() in ("social", "music"):
             self.title_bar.set_active(None)
 
     def show_social(self) -> None:
@@ -400,6 +409,11 @@ class MainWindow(FramelessWindow, QMainWindow):
         self.title_bar.set_field_visible(False)
         self.title_bar.set_active("social")
         self.social_page.link_edit.setFocus()
+
+    def show_music(self) -> None:
+        self.pages.setCurrentWidget(self.music_page)
+        self.title_bar.set_field_visible(False)
+        self.title_bar.set_active("music")
 
     def _forget_link(self, url: str) -> None:
         self.ctx.config.forget_link(url)
@@ -831,7 +845,9 @@ class MainWindow(FramelessWindow, QMainWindow):
         self._restore_nav()
 
     def _restore_nav(self) -> None:
-        self.title_bar.set_active("social" if self.pages.currentWidget() is self.social_page else None)
+        current = self.pages.currentWidget()
+        active = "social" if current is self.social_page else "music" if current is self.music_page else None
+        self.title_bar.set_active(active)
 
     def open_link_at_startup(self, url: str) -> None:
         """Открывает ссылку сразу после запуска (ключ --open)."""
@@ -1511,6 +1527,10 @@ class MainWindow(FramelessWindow, QMainWindow):
             self.tray.hide()
         try:
             self.social_page.cancel_all()
+        except Exception:
+            pass
+        try:
+            self.music_page.cancel_all()
         except Exception:
             pass
         # Сначала закрываем плеер — иначе его соединения держат сервер превью.

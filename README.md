@@ -55,7 +55,7 @@ powershell packaging\build.ps1 `
 ### Релиз
 
 ```powershell
-powershell packaging\release.ps1 -Version 1.1.0
+powershell packaging\release.ps1 -Version 1.2.0
 ```
 
 Скрипт собирает portable-архив, проверяет, что внутри нет настоящих ключей,
@@ -72,7 +72,8 @@ python -m unittest discover -s tests -t .
 человеческие формулировки ошибок, скачивание с обрывом связи и докачкой,
 Range-прокси превью, плеер превью (звук, перемотка, кадры, in/out, ошибки),
 дерево файлов с чекбоксами и поиском, мастер первого запуска, кэш метаданных
-и миграции настроек (headless, Qt offscreen).
+и миграции настроек, каталог бесплатной музыки (разбор страниц, кэш,
+скачивание с докачкой) (headless, Qt offscreen).
 
 ## Документация
 

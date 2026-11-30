@@ -261,6 +261,7 @@ class TitleBar(QWidget):
     open_link = Signal(str)
     my_drive = Signal()
     social = Signal()
+    music = Signal()
     accounts = Signal()
     settings = Signal()
     toggle_theme = Signal()
@@ -322,6 +323,7 @@ class TitleBar(QWidget):
         for key, text, icon_name, signal in (
             ("mydrive", "Мой диск", "cloud", self.my_drive),
             ("social", "Соцсети", "social", self.social),
+            ("music", "Музыка", "music", self.music),
             ("accounts", "Аккаунты", "user", self.accounts),
             ("settings", "Настройки", "gear", self.settings),
         ):
